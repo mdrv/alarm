@@ -2,7 +2,7 @@
 
 _pkgname=mdrv-db
 pkgname=mdrv-db
-pkgver=0.6.3
+pkgver=0.6.5
 pkgrel=2
 pkgdesc="Fjall durability envelope around a SQL data port and content-addressed blob store (fleet CLI)"
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,8 @@ depends=()
 options=('!debug')
 source_x86_64=("$_pkgname-$pkgver-x86_64-musl.tar.gz::https://github.com/mdrv/$_pkgname/releases/download/v$pkgver/$_pkgname-v$pkgver-x86_64-unknown-linux-musl.tar.gz")
 source_aarch64=("$_pkgname-$pkgver-aarch64-musl.tar.gz::https://github.com/mdrv/$_pkgname/releases/download/v$pkgver/$_pkgname-v$pkgver-aarch64-unknown-linux-musl.tar.gz")
-sha256sums_x86_64=('1f7f0417b61e2bbff3fd7ec390912ec6d73801290c50afd76e146c0c21c1683a')
-sha256sums_aarch64=('02df0dd103f85af5772c4b06f823f5db0cd9dd92641da3f4856620cb9ee3acfa')
+sha256sums_x86_64=('19a8a537294f2b7a5b213416a52b9d5697d5d39f458c5bdf16ff7dc7ceac6865')
+sha256sums_aarch64=('f4275897aee450584c971189f66dad6b07648a8549a0bc1bdd12d8bfc0cdc788')
 
 package() {
   cd "$srcdir"/$_pkgname-v$pkgver-*-musl
