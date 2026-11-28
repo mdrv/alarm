@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Setup system
         run: |
-          pacman -Sy --noconfirm pacman-contrib nushell git openssh rsync
+          pacman -Syu --noconfirm pacman-contrib nushell git openssh rsync
           # Create non-root user for makepkg (refuses to run as root)
           useradd -m -G wheel builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
