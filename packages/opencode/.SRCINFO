@@ -1,6 +1,6 @@
 pkgbase = opencode
 	pkgdesc = The open source coding agent
-	pkgver = 2.4.2
+	pkgver = 2.4.3
 	pkgrel = 1
 	url = https://github.com/anomalyco/opencode
 	arch = x86_64
@@ -16,7 +16,7 @@ pkgbase = opencode
 	conflicts = opencode
 	options = !debug
 	options = !strip
-	source = git+https://github.com/anomalyco/opencode.git#tag=v2.4.2
-	sha256sums = 9c81a94388fefe76ba355667e66e90a3546b206496a3e7c7966b5af5a4d5a156
+	source = git+https://github.com/anomalyco/opencode.git#tag=v2.4.3
+	sha256sums = 351b005e5530facad57543cb778d89f8e95ab774de1eea88eb14d8d882d58f69
 
 pkgname = opencode
