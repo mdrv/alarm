@@ -39,6 +39,7 @@ sudo pacman -Syu
 - **herdr-oc-quota** - GLM / Z.AI Coding Plan quota indicator for the Herdr tab bar (prebuilt static musl binary from GitHub releases)
 - **impin** - Floating reference-image pins above your canvas: drag, zoom, pan, opacity (prebuilt binary from GitHub releases)
 - **mdrv-oc** - OpenCode session database manager (list, move, export/import, inspect sessions)
+- **mdrv-bar** - Touch-friendly Wayland/Hyprland bar on Native Shell: strip, on-screen keyboard, emoji picker, control card (prebuilt binary from GitHub releases)
 - **mdrvserve** - Markdown preview server for AI coding agents (live reload; static musl binary from GitHub releases)
 - **mdrv-tuya** - Self-hosted BLE daemon + live web UI for Tuya smart lamps (in-lite INSM044), no cloud (binary from GitHub releases)
 - **ospray** - Ray Tracing Based Rendering Engine for High-Fidelity Visualization (prebuilt aarch64 binary from official releases)
@@ -58,6 +59,7 @@ sudo pacman -Syu
 - **impin** - Floating reference-image pins above your canvas: drag, zoom, pan, opacity (prebuilt binary from GitHub releases)
 - **mdrv-bt** - Sync Windows Bluetooth pairing keys into the BlueZ store (dual-boot, no re-pairing; static musl binary from GitHub releases)
 - **mdrv-oc** - OpenCode session database manager (list, move, export/import, inspect sessions)
+- **mdrv-bar** - Touch-friendly Wayland/Hyprland bar on Native Shell: strip, on-screen keyboard, emoji picker, control card (prebuilt binary from GitHub releases)
 - **mdrvserve** - Markdown preview server for AI coding agents (live reload; static musl binary from GitHub releases)
 - **mdrv-tuya** - Self-hosted BLE daemon + live web UI for Tuya smart lamps (in-lite INSM044), no cloud (binary from GitHub releases)
 - **surrealdb** - Scalable, distributed, collaborative document-graph database
