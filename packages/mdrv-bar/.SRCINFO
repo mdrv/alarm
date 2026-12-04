@@ -1,5 +1,5 @@
 pkgbase = mdrv-bar
-	pkgdesc = Touch-friendly Wayland/Hyprland bar on the nsh fork (mdrv/nsh): strip, on-screen keyboard, emoji picker, control card
+	pkgdesc = Touch-friendly Wayland/Hyprland bar: strip, keyboard, emoji picker, control card
 	pkgver = 0.1.0
 	pkgrel = 1
 	url = https://github.com/mdrv/mdrv-nsh-shell

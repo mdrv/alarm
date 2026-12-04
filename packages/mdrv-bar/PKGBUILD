@@ -3,7 +3,7 @@
 pkgname=mdrv-bar
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Touch-friendly Wayland/Hyprland bar on the nsh fork (mdrv/nsh): strip, on-screen keyboard, emoji picker, control card"
+pkgdesc="Touch-friendly Wayland/Hyprland bar: strip, keyboard, emoji picker, control card"
 arch=('x86_64' 'aarch64')
 url="https://github.com/mdrv/mdrv-nsh-shell"
 license=('Apache-2.0')
