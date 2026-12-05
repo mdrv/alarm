@@ -1,0 +1,43 @@
+# Maintainer: Umar Alfarouk <medrivia@gmail.com>
+
+pkgname=mdrv-launch
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Keyboard launcher for Wayland/Hyprland: apps, windows, and menus of the settings"
+arch=('x86_64' 'aarch64')
+url="https://github.com/mdrv/mdrv-nsh-shell"
+license=('Apache-2.0')
+options=('!debug' '!lto')
+# The direct NEEDED entries of the release binary (readelf -d), mapped to
+# their Arch packages. glibc is always installed and is not listed.
+depends=('cairo'
+         'fontconfig'
+         'glib2'
+         'graphene'
+         'gtk4'
+         'gtk4-layer-shell'
+         'harfbuzz'
+         'libgcc'
+         'pango')
+# What the launcher reads the machine through, when it is there.
+optdepends=('hyprland: the window switcher'
+            'kitty: runs entries that ask for a terminal (or name another in the settings)')
+# The release archive holds the bare binary; the license is fetched from
+# the tag the release was cut at.
+source=("mdrv-launch-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-nsh-shell/v$pkgver/LICENSE")
+sha256sums=('86155247de8fad3c9e89bff6ac6c4b30d065922e26d89ce1f4132cb1878aa592')
+source_x86_64=("$pkgname-$pkgver-linux-x86_64.tar.zst::$url/releases/download/v$pkgver/mdrv-launch-linux-x86_64.tar.zst")
+sha256sums_x86_64=(6900e9ccecd7235569c891f5a37386f8436c21f1a84cf8e83d8e0137b18c48aa)
+source_aarch64=("$pkgname-$pkgver-linux-aarch64.tar.zst::$url/releases/download/v$pkgver/mdrv-launch-linux-aarch64.tar.zst")
+sha256sums_aarch64=(978862047f8dbff3a394dcabdd22f54107df36c3e08ead0c7692f7ce73a3e897)
+
+package() {
+  install -Dm755 "$srcdir/mdrv-launch" "$pkgdir/usr/bin/mdrv-launch"
+  install -Dm644 "$srcdir/mdrv-launch-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+post_install() {
+  echo "==> The launcher reads ~/.config/mdrv-launch/config.ts (menus, colors, corner)."
+  echo "==> Start the daemon with the session: exec-once = mdrv-launch"
+  echo "==> Bind a key: bind = \$mainMod, SPACE, exec, mdrv-launch toggle"
+}
