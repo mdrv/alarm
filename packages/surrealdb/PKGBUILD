@@ -3,7 +3,7 @@
 # Contributor: tee < teeaur at duck dot com >
 # Contributor: tblFlip <root@tblflip.de>
 pkgname=surrealdb
-pkgver=4.0.1
+pkgver=4.0.2
 pkgrel=2
 pkgdesc="A scalable, distributed, collaborative, document-graph database, for the realtime web"
 arch=('x86_64' 'aarch64')
@@ -15,8 +15,8 @@ source_x86_64=("$url/v${pkgver//_/-}/surreal-v${pkgver//_/-}.linux-amd64.tgz")
 source_aarch64=("$url/v${pkgver//_/-}/surreal-v${pkgver//_/-}.linux-arm64.tgz")
 options=(!debug)
 sha256sums=('98a94ac615f88370865016487b436fa404560910bd329794ed7502277a94b805')
-sha256sums_x86_64=('9d9d26313bf3f1aeffd066def9493932c79053fc9bca8f1b39f83d511f65577d')
-sha256sums_aarch64=('52b385d8894a61f650679fea21036f0261c4676e3b8e5a84ecb7e4a46baf8f66')
+sha256sums_x86_64=('e68d53a556a2ab6cfdba2a91caefc9914de9d4f851af969a234ecbd380c77f8c')
+sha256sums_aarch64=('db08ccfd64f108f62403158ace90cbe779950c0b28a10c7fe54c6dcd46ecf675')
 
 package() {
 	install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"

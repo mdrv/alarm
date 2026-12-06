@@ -1,7 +1,7 @@
 # Maintainer: Umar Alfarouk <medrivia@gmail.com>
 
 pkgname=opencode
-pkgver=2.4.3
+pkgver=2.4.5
 pkgrel=1
 pkgdesc="The open source coding agent"
 arch=('x86_64' 'aarch64')
@@ -15,7 +15,7 @@ provides=('opencode')
 conflicts=('opencode')
 options=('!debug' '!strip')
 source=("git+$url.git#tag=v$pkgver")
-sha256sums=('351b005e5530facad57543cb778d89f8e95ab774de1eea88eb14d8d882d58f69')
+sha256sums=('e203c333917859040558317d8bbfff1f163a402264d7cc2410ea3d92831f0747')
 
 prepare() {
 	cd "$pkgname"
