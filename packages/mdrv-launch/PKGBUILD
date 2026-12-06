@@ -1,7 +1,7 @@
 # Maintainer: Umar Alfarouk <medrivia@gmail.com>
 
 pkgname=mdrv-launch
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Keyboard launcher for Wayland/Hyprland: apps, windows, and menus of the settings"
 arch=('x86_64' 'aarch64')
@@ -27,9 +27,9 @@ optdepends=('hyprland: the window switcher'
 source=("mdrv-launch-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-nsh-shell/v$pkgver/LICENSE")
 sha256sums=('86155247de8fad3c9e89bff6ac6c4b30d065922e26d89ce1f4132cb1878aa592')
 source_x86_64=("$pkgname-$pkgver-linux-x86_64.tar.zst::$url/releases/download/v$pkgver/mdrv-launch-linux-x86_64.tar.zst")
-sha256sums_x86_64=(6900e9ccecd7235569c891f5a37386f8436c21f1a84cf8e83d8e0137b18c48aa)
+sha256sums_x86_64=(cc2ae11972454b567df81d8a301fde3e36ea629ab058dff4145085d6b4a40a2c)
 source_aarch64=("$pkgname-$pkgver-linux-aarch64.tar.zst::$url/releases/download/v$pkgver/mdrv-launch-linux-aarch64.tar.zst")
-sha256sums_aarch64=(978862047f8dbff3a394dcabdd22f54107df36c3e08ead0c7692f7ce73a3e897)
+sha256sums_aarch64=(0fdc2b07af6b7ce8c8a60b5c47433f1e59a10128f41ff5f5bfcdf7747937d467)
 
 package() {
   install -Dm755 "$srcdir/mdrv-launch" "$pkgdir/usr/bin/mdrv-launch"
