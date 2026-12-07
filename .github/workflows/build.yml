@@ -2,6 +2,19 @@ name: Build Arch Repo
 
 on:
   workflow_dispatch:
+    inputs:
+      packages:
+        description: "Comma-separated pkgbase names to force-rebuild (e.g. mdrv-bar,mdrv-launch)"
+        required: false
+        default: ""
+      build_all:
+        description: "Rebuild every package, ignoring the change manifest"
+        type: boolean
+        default: false
+      deploy_only:
+        description: "Skip build decisions and deploy current state (for prebuilt/ edits or package removals)"
+        type: boolean
+        default: false
   workflow_run:
     workflows: ["Update PKGBUILDs from Git Releases"]
     types: [completed]
@@ -9,7 +22,7 @@ on:
 
 concurrency:
   group: arch-repo
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -20,6 +33,8 @@ jobs:
   build-aarch64:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04-arm
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
     defaults:
       run:
         shell: bash
@@ -29,12 +44,12 @@ jobs:
     - name: Get runner user UID/GID
       id: user
       run: |
-        echo "uid=$(id -u)" >> $GITHUB_OUTPUT
-        echo "gid=$(id -g)" >> $GITHUB_OUTPUT
+        echo "uid=$(id -u)" >> "$GITHUB_OUTPUT"
+        echo "gid=$(id -g)" >> "$GITHUB_OUTPUT"
 
     - name: Compute cache key week
       id: date
-      run: echo "week=$(date +%Y-%U)" >> $GITHUB_OUTPUT
+      run: echo "week=$(date +%Y-%U)" >> "$GITHUB_OUTPUT"
 
     - name: Cache pacman packages
       uses: actions/cache@v6
@@ -54,9 +69,23 @@ jobs:
           -e HOST_UID="${{ steps.user.outputs.uid }}" \
           -e HOST_GID="${{ steps.user.outputs.gid }}" \
           -e TARGET_ARCH=aarch64 \
+          -e FORCE_PACKAGES="${{ inputs.packages }}" \
+          -e BUILD_ALL="${{ inputs.build_all }}" \
+          -e GITHUB_RUN_ID="${{ github.run_id }}" \
+          -e GITHUB_RUN_ATTEMPT="${{ github.run_attempt }}" \
           --entrypoint /bin/bash \
           ghcr.io/menci/archlinuxarm:base-devel \
           -c "sed -i '/\\[options\\]/a DisableSandbox' /etc/pacman.conf && pacman -Syu --noconfirm nushell && nu /work/.github/scripts/build.nu"
+
+    - name: Compute plan output
+      id: plan
+      if: always()
+      run: |
+        if [ -f aarch64/plan.json ] && jq -e '(.changed | length) > 0' aarch64/plan.json >/dev/null 2>&1; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        fi
 
     - name: Upload aarch64 artifacts
       if: success() || (failure() && hashFiles('aarch64/**') != '')
@@ -64,12 +93,14 @@ jobs:
       with:
         name: aarch64-packages
         path: aarch64/
-        retention-days: 7
+        retention-days: 30
         if-no-files-found: warn
 
   build-x86_64:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
     defaults:
       run:
         shell: bash
@@ -79,12 +110,12 @@ jobs:
     - name: Get runner user UID/GID
       id: user
       run: |
-        echo "uid=$(id -u)" >> $GITHUB_OUTPUT
-        echo "gid=$(id -g)" >> $GITHUB_OUTPUT
+        echo "uid=$(id -u)" >> "$GITHUB_OUTPUT"
+        echo "gid=$(id -g)" >> "$GITHUB_OUTPUT"
 
     - name: Compute cache key week
       id: date
-      run: echo "week=$(date +%Y-%U)" >> $GITHUB_OUTPUT
+      run: echo "week=$(date +%Y-%U)" >> "$GITHUB_OUTPUT"
 
     - name: Cache pacman packages
       uses: actions/cache@v6
@@ -104,9 +135,23 @@ jobs:
           -e HOST_UID="${{ steps.user.outputs.uid }}" \
           -e HOST_GID="${{ steps.user.outputs.gid }}" \
           -e TARGET_ARCH=x86_64 \
+          -e FORCE_PACKAGES="${{ inputs.packages }}" \
+          -e BUILD_ALL="${{ inputs.build_all }}" \
+          -e GITHUB_RUN_ID="${{ github.run_id }}" \
+          -e GITHUB_RUN_ATTEMPT="${{ github.run_attempt }}" \
           --entrypoint /bin/bash \
           archlinux:base-devel \
           -c "sed -i '/\\[options\\]/a DisableSandbox' /etc/pacman.conf && pacman -Syu --noconfirm nushell && nu /work/.github/scripts/build.nu"
+
+    - name: Compute plan output
+      id: plan
+      if: always()
+      run: |
+        if [ -f x86_64/plan.json ] && jq -e '(.changed | length) > 0' x86_64/plan.json >/dev/null 2>&1; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        fi
 
     - name: Upload x86_64 artifacts
       if: success() || (failure() && hashFiles('x86_64/**') != '')
@@ -114,11 +159,16 @@ jobs:
       with:
         name: x86_64-packages
         path: x86_64/
-        retention-days: 7
+        retention-days: 30
         if-no-files-found: warn
 
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
+    if: >-
+      always()
+      && (github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main')
+      && (inputs.deploy_only == true
+          || ((needs.build-aarch64.result == 'success' || needs.build-x86_64.result == 'success')
+              && (needs.build-aarch64.outputs.changed == 'true' || needs.build-x86_64.outputs.changed == 'true')))
     needs: [build-aarch64, build-x86_64]
     runs-on: ubuntu-latest
     environment:
@@ -127,24 +177,39 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Remove stale github-pages artifacts from this run
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # deploy-pages resolves its artifact by name within the run; re-running
+        # this job (e.g. --failed reruns) would otherwise upload a duplicate and
+        # fail with "Multiple artifacts named github-pages".
+        for id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.name == \"github-pages\" and .run_id == ${GITHUB_RUN_ID}) | .id"); do
+          echo "Deleting stale github-pages artifact $id"
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id"
+        done
+
     - name: Download all artifacts
       uses: actions/download-artifact@v8
       with:
         path: artifacts
 
-    - name: Prepare public directory
+    - name: Merge baseline, GC and regenerate repositories
       run: |
-        mkdir -p public/aarch64 public/x86_64
-        
-        # Copy aarch64 packages (if built)
-        if [ -d "artifacts/aarch64-packages" ]; then
-          cp -a artifacts/aarch64-packages/* public/aarch64/
-        fi
-        
-        # Copy x86_64 packages (if built)
-        if [ -d "artifacts/x86_64-packages" ]; then
-          cp -a artifacts/x86_64-packages/* public/x86_64/
-        fi
+        # sudo: a rerun on a warm runner may leave chowned/root files behind
+        sudo rm -rf public
+        mkdir -p public
+        docker run --rm \
+          -v ${{ github.workspace }}:/work \
+          -w /work \
+          -e HOST_UID="$(id -u)" \
+          -e HOST_GID="$(id -g)" \
+          -e GITHUB_RUN_ID="${{ github.run_id }}" \
+          -e GITHUB_RUN_ATTEMPT="${{ github.run_attempt }}" \
+          --entrypoint /bin/bash \
+          archlinux:base-devel \
+          -c "pacman -Syu --noconfirm nushell && nu /work/.github/scripts/deploy.nu"
 
     - name: Generate HTML indexes
       run: |
@@ -152,14 +217,14 @@ jobs:
         curl -fsSL https://github.com/joshbeard/web-indexer/releases/download/0.9.0/web-indexer_0.9.0_linux_amd64.tar.gz -o web-indexer.tar.gz
         tar -xzf web-indexer.tar.gz web-indexer
         chmod +x web-indexer
-        
+
         # Generate index for each architecture directory that has packages
         ./web-indexer --source public --target public --theme nord --dirs-first --title "Index of /"
-        
+
         if [ "$(ls -A public/aarch64 2>/dev/null)" ]; then
           ./web-indexer --source public/aarch64 --target public/aarch64 --theme nord --dirs-first --title "Index of /aarch64"
         fi
-        
+
         if [ "$(ls -A public/x86_64 2>/dev/null)" ]; then
           ./web-indexer --source public/x86_64 --target public/x86_64 --theme nord --dirs-first --title "Index of /x86_64"
         fi
@@ -170,6 +235,7 @@ jobs:
       uses: actions/upload-pages-artifact@v5
       with:
         path: public
+        retention-days: 30
 
     - name: Deploy to GitHub Pages
       id: deployment

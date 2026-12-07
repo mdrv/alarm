@@ -16,6 +16,9 @@ sha256sums=('8ad9d37e1e165dfc9c6936162d1894f54bfd44e3b8831a10bf16cc6eb4c0af53')
 sha256sums_x86_64=('94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb')
 sha256sums_aarch64=('18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84')
 
+# Repacked prebuilt binaries — a -debug split would be useless dead weight.
+options=('!debug')
+
 build() {
 	cd "${srcdir}/bun-linux-${CARCH/x86_64/x64}"
   install -dm755 "completions"

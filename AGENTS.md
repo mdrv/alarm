@@ -46,10 +46,16 @@ namcap packages/<package>/PKGBUILD
 
 ### CI/CD Workflow
 
-- **Trigger**: Push to `main`, PRs, manual dispatch, or after update workflow
+- **Trigger**: manual `workflow_dispatch` (with `packages`/`build_all`/`deploy_only` inputs) or after the update workflow (`workflow_run`)
 - **Jobs**: `build-aarch64` + `build-x86_64` (parallel) → `deploy`
-- **Output**: Deployed to `gh-pages` branch as GitHub Pages
-- **Concurrent builds**: Automatically cancelled
+- **Incremental**: the live Pages site is the source of truth — `manifest.json`
+  (pkgname → content hash of `packages/<name>/`) plus each arch's `mdrv.db.tar.gz`
+  decide what gets rebuilt; unchanged packages are skipped. `deploy_only` deploys
+  without building (for `prebuilt/` edits or package removals); a failed arch does
+  not block the other arch from deploying.
+- **Output**: Deployed via GitHub Actions to GitHub Pages (Pages = deployment of record)
+- **Concurrency**: group `arch-repo`, `cancel-in-progress: false` (a cancelled
+  in-flight Pages deploy would wedge the next one until it times out)
 
 ## PKGBUILD Conventions
 
@@ -185,16 +191,35 @@ Each package entry in `update.jsonc` controls how it's built:
 - **User management**: Create builder user matching host UID/GID
 - **Package filtering**: Reads `arch` field from `update.jsonc`, only builds matching packages
 - **Error handling**: Track build failures, exit with code 1 on any failure
-- **Repo database**: Always create `mdrv.db.tar.gz` using `repo-add -R`
+- **Incremental plan phase**: fetches `manifest.json` and the published arch db
+  from the live site (cache-busted `?v=<run_id>-<attempt>`); a package is skipped
+  only when its directory hash matches the manifest AND it exists in the published
+  db for this arch. `FORCE_PACKAGES`/`BUILD_ALL` override; force names must
+  exist somewhere in `update.jsonc` (a name valid only for the other arch is
+  a no-op here), but unknown names fail hard. Skipped internal deps of
+  packages being built are pre-installed from the published site (transitively, sha256-verified) so `makepkg` can resolve them.
+- **plan.json**: written to the arch output dir **before** any `exit 1` — records
+  `changed` (pkgname, dir hash, produced files + sha256), `failed`, `skipped`. A
+  missing/unparseable plan.json is treated by deploy as "nothing changed".
+- **Repo database**: NOT created here anymore — `repo-add` runs in the deploy job
+  (`deploy.nu`) after merging baseline + delta, once per arch.
 
 ## GitHub Actions Conventions
 
 - **aarch64 job**: `ubuntu-24.04-arm` runner + `ghcr.io/menci/archlinuxarm:base-devel` container
 - **x86_64 job**: `ubuntu-latest` runner + `archlinux:base-devel` container
-- Set concurrency group to `arch-repo`
-- Deploy job downloads artifacts from both build jobs, merges into `public/`
-- Deploy to `gh-pages` branch only from `main`
-- Upload build artifacts with 7-day retention
+- Set concurrency group to `arch-repo`, `cancel-in-progress: false`
+- Deploy job deletes stale `github-pages` artifacts of its own run before
+  uploading (deploy-pages resolves artifacts by name; rerunning the job would
+  otherwise create a fatal duplicate), downloads both build artifacts, then
+  `deploy.nu` (in an archlinux container) merges the Pages baseline ∪ delta,
+  garbage-collects removed/superseded packages, regenerates `mdrv.db.tar.gz`
+  per arch, and merges `manifest.json` (a package's hash advances only when it
+  built successfully on **every** arch that publishes it)
+- Deploy when at least one build job succeeded AND some arch reported changes,
+  or when dispatch input `deploy_only` is set — a fully failed run deploys nothing
+- Upload build and Pages artifacts with 30-day retention (free on public repos;
+  enables rerun-based rollback)
 - Use `web-indexer` for HTML index generation (nord theme)
 
 ## Repository Structure

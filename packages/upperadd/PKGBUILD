@@ -14,6 +14,9 @@ source_aarch64=("${pkgname}-${pkgver}-aarch64-unknown-linux-gnu.tar.gz::https://
 sha256sums_x86_64=('e875c62e84792c98bed16e5114c825ea9083964afe0d28daf39c8580c65d61b5')
 sha256sums_aarch64=('07b8aafd5a18cc8ec673416fa2d62727d744f88912242648ff3f768265c23411')
 
+# Repacked prebuilt binaries — a -debug split would be useless dead weight.
+options=('!debug')
+
 # Prebuilt release binaries — no compilation here (upstream builds in the
 # release workflow on Arch containers).
 package() {
