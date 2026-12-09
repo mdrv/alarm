@@ -1,0 +1,102 @@
+# Maintainer (aarch64): Umar Alfarouk <medrivia@gmail.com>
+pkgname=inkscape-1.5-bin
+pkgver=1.5.20261126
+pkgrel=2
+pkgdesc="Inkscape 1.5 preview snapshot (GTK4 UI, tabbed documents) alongside repo inkscape"
+arch=('x86_64' 'aarch64')
+url="https://inkscape.org/release/inkscape-1.5alpha/"
+license=('GPL-3.0-or-later' 'LGPL-3.0-or-later' 'MPL-1.1')
+depends_x86_64=('fuse2')
+depends_aarch64=('flatpak')
+options=('!strip' '!debug')
+# x86_64 runs the upstream AppImage directly; upstream ships no aarch64
+# AppImage, so aarch64 wraps the official Flathub beta build of the same
+# snapshot instead. Per-arch sources keep the 138 MB x86_64 AppImage out of
+# aarch64 builds entirely.
+source_x86_64=('inkscape-1.5.AppImage::https://inkscape.org/gallery/item/60172/Inkscape-5ebced1.AppImage')
+source_aarch64=('inkscape-logo.svg::https://media.inkscape.org/static/images/inkscape-logo.svg')
+sha256sums_x86_64=('a2ec552107dde873d4676e2118b9a7bdf0b87e896a81aa273969615b6067dc68')
+sha256sums_aarch64=('9d3a87da6920eeb4cf02cd29535276692d77982ff940cb5ee1f89d8445f1e051')
+# Deliberately no provides=/conflicts=: installs next to the repo `inkscape`
+# (stable 1.4.x) under a separate binary name, `inkscape-1.5`. Remove this
+# package once stable 1.5 reaches the official repos.
+
+package() {
+  # GTK4 app-id — same for the AppImage (x86_64) and the flatpak (aarch64)
+  local wmclass="org.inkscape.Inkscape"
+
+  cat > "${srcdir}/inkscape-1.5.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Inkscape 1.5
+GenericName=Vector Graphics Editor
+Comment=Draw freely (1.5 preview snapshot)
+Exec=inkscape-1.5 %f
+TryExec=inkscape-1.5
+Icon=inkscape-1.5
+Terminal=false
+Categories=Graphics;VectorGraphics;GTK;
+MimeType=image/svg+xml;image/svg+xml-compressed;application/vnd.corel-draw;application/pdf;application/postscript;image/x-eps;application/illustrator;image/x-wmf;image/x-emf;application/x-xccx;application/x-xcdt;application/x-xcmx;image/x-xcdr;application/visio;application/x-visio;application/vnd.visio;application/vnd.ms-visio.viewer;application/visio.drawing;application/vsd;application/x-vsd;image/x-vsd;
+StartupNotify=true
+StartupWMClass=${wmclass}
+Keywords=graphics;vector;svg;drawing;editor;
+EOF
+
+  if [ "$CARCH" = "x86_64" ]; then
+    # source_x86_64 renames the download to a stable name, so /opt and the
+    # symlink survive snapshot bumps untouched (see updates/inkscape-1.5-bin.nu).
+    install -Dm755 "inkscape-1.5.AppImage" "${pkgdir}/opt/inkscape-1.5/inkscape-1.5.AppImage"
+    install -d "${pkgdir}/usr/bin"
+    ln -s /opt/inkscape-1.5/inkscape-1.5.AppImage "${pkgdir}/usr/bin/inkscape-1.5"
+
+    # App icon extracted without FUSE via the runtime's --appimage-extract;
+    # renamed so it never clobbers the repo `inkscape` package's icon files.
+    chmod +x "inkscape-1.5.AppImage"
+    "./inkscape-1.5.AppImage" --appimage-extract 'usr/share/icons/hicolor/256x256/*' >/dev/null
+    install -Dm644 "squashfs-root/usr/share/icons/hicolor/256x256/apps/org.inkscape.Inkscape.png" \
+      "${pkgdir}/usr/share/icons/hicolor/256x256/apps/inkscape-1.5.png"
+    rm -rf squashfs-root
+  else
+    cat > "${srcdir}/inkscape-1.5-wrapper" <<'EOF'
+#!/bin/sh
+# Inkscape itself lives in Flathub beta (upstream ships no aarch64 release);
+# fetch it on first run, then always launch via flatpak.
+APP=org.inkscape.Inkscape
+BRANCH=beta
+REMOTE=flathub-beta
+REMOTE_URL=https://flathub.org/beta-repo/flathub-beta.flatpakrepo
+
+if flatpak info "$APP//$BRANCH" >/dev/null 2>&1; then
+    exec flatpak run --branch=$BRANCH "$APP" "$@"
+fi
+
+cat >&2 <<EOM
+inkscape-1.5: Inkscape beta is not installed yet. The app comes from
+Flathub beta (~1 GB including its runtime), not from this package.
+Install it with:
+
+  flatpak remote-add --if-not-exists $REMOTE $REMOTE_URL
+  flatpak install $REMOTE $APP//$BRANCH
+EOM
+
+# Offer one-shot setup when launched from a terminal; desktop launches
+# (no tty) just print the instructions above.
+if [ -t 0 ]; then
+    printf 'Set it up now? [y/N] '
+    read -r answer
+    case $answer in
+        y|Y|yes|YES)
+            flatpak remote-add --if-not-exists $REMOTE $REMOTE_URL \
+                && flatpak install $REMOTE "$APP//$BRANCH" \
+                && exec flatpak run --branch=$BRANCH "$APP" "$@"
+            ;;
+    esac
+fi
+exit 1
+EOF
+    install -Dm755 "${srcdir}/inkscape-1.5-wrapper" "${pkgdir}/usr/bin/inkscape-1.5"
+    install -Dm644 "inkscape-logo.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/inkscape-1.5.svg"
+  fi
+
+  install -Dm644 "${srcdir}/inkscape-1.5.desktop" "${pkgdir}/usr/share/applications/inkscape-1.5.desktop"
+}

@@ -1,0 +1,20 @@
+pkgbase = inkscape-1.5-bin
+	pkgdesc = Inkscape 1.5 preview snapshot (GTK4 UI, tabbed documents) alongside repo inkscape
+	pkgver = 1.5.20261126
+	pkgrel = 2
+	url = https://inkscape.org/release/inkscape-1.5alpha/
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	license = LGPL-3.0-or-later
+	license = MPL-1.1
+	options = !strip
+	options = !debug
+	source_x86_64 = inkscape-1.5.AppImage::https://inkscape.org/gallery/item/60172/Inkscape-5ebced1.AppImage
+	depends_x86_64 = fuse2
+	sha256sums_x86_64 = a2ec552107dde873d4676e2118b9a7bdf0b87e896a81aa273969615b6067dc68
+	source_aarch64 = inkscape-logo.svg::https://media.inkscape.org/static/images/inkscape-logo.svg
+	depends_aarch64 = flatpak
+	sha256sums_aarch64 = 9d3a87da6920eeb4cf02cd29535276692d77982ff940cb5ee1f89d8445f1e051
+
+pkgname = inkscape-1.5-bin
