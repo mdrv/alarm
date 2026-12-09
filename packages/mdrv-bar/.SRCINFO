@@ -1,6 +1,6 @@
 pkgbase = mdrv-bar
 	pkgdesc = Touch-friendly Wayland/Hyprland bar: strip, keyboard, emoji picker, control card
-	pkgver = 0.1.1
+	pkgver = 0.1.4
 	pkgrel = 1
 	url = https://github.com/mdrv/mdrv-nsh-shell
 	arch = x86_64
@@ -21,11 +21,11 @@ pkgbase = mdrv-bar
 	optdepends = hyprland: the workspaces and the window title
 	options = !debug
 	options = !lto
-	source = mdrv-bar-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-nsh-shell/v0.1.1/LICENSE
+	source = mdrv-bar-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-nsh-shell/v0.1.4/LICENSE
 	sha256sums = 86155247de8fad3c9e89bff6ac6c4b30d065922e26d89ce1f4132cb1878aa592
-	source_x86_64 = mdrv-bar-0.1.1-linux-x86_64.tar.zst::https://github.com/mdrv/mdrv-nsh-shell/releases/download/v0.1.1/mdrv-bar-linux-x86_64.tar.zst
-	sha256sums_x86_64 = f3ffd2fb97fd25b98f5c171cd1863a8dd6443d20e2559489208639cd97510d56
-	source_aarch64 = mdrv-bar-0.1.1-linux-aarch64.tar.zst::https://github.com/mdrv/mdrv-nsh-shell/releases/download/v0.1.1/mdrv-bar-linux-aarch64.tar.zst
-	sha256sums_aarch64 = 39a33c35a6fa7a780a83f28e01ddfd7ba72cadfe274758c5474c93b6f2d050da
+	source_x86_64 = mdrv-bar-0.1.4-linux-x86_64.tar.zst::https://github.com/mdrv/mdrv-nsh-shell/releases/download/v0.1.4/mdrv-bar-linux-x86_64.tar.zst
+	sha256sums_x86_64 = 45791232294801d3d0bc023387cee751892dbf8083118b0fd8a7d70387b396d0
+	source_aarch64 = mdrv-bar-0.1.4-linux-aarch64.tar.zst::https://github.com/mdrv/mdrv-nsh-shell/releases/download/v0.1.4/mdrv-bar-linux-aarch64.tar.zst
+	sha256sums_aarch64 = f1cd658cca68978a48f7e42279b6ccffbe228f2714c783c85107f845230e98fd
 
 pkgname = mdrv-bar

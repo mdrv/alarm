@@ -1,7 +1,7 @@
 # Maintainer: Umar Alfarouk <medrivia@gmail.com>
 
 pkgname=mdrv-bar
-pkgver=0.1.3
+pkgver=0.1.4
 pkgrel=1
 pkgdesc="Touch-friendly Wayland/Hyprland bar: strip, keyboard, emoji picker, control card"
 arch=('x86_64' 'aarch64')
@@ -28,10 +28,10 @@ optdepends=('libpulse: the sink rows in the control card (pactl)'
 # the tag the release was cut at.
 source=("mdrv-bar-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-nsh-shell/v$pkgver/LICENSE")
 sha256sums=('86155247de8fad3c9e89bff6ac6c4b30d065922e26d89ce1f4132cb1878aa592')
+sha256sums_x86_64=('45791232294801d3d0bc023387cee751892dbf8083118b0fd8a7d70387b396d0')
+sha256sums_aarch64=('f1cd658cca68978a48f7e42279b6ccffbe228f2714c783c85107f845230e98fd')
 source_x86_64=("$pkgname-$pkgver-linux-x86_64.tar.zst::$url/releases/download/v$pkgver/mdrv-bar-linux-x86_64.tar.zst")
-sha256sums_x86_64=(29ba5528799f21a6588fa4d51eba6c6d51ccbeb28bbdae3b56c285320f4873e3)
 source_aarch64=("$pkgname-$pkgver-linux-aarch64.tar.zst::$url/releases/download/v$pkgver/mdrv-bar-linux-aarch64.tar.zst")
-sha256sums_aarch64=(3ee238b682173072366725147f7c68c8f59628ec8d24fd4597b9102fd9e38e1e)
 
 package() {
   install -Dm755 "$srcdir/mdrv-bar" "$pkgdir/usr/bin/mdrv-bar"
