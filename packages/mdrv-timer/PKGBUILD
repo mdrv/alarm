@@ -1,0 +1,44 @@
+# Maintainer: Umar Alfarouk <medrivia@gmail.com>
+
+pkgname=mdrv-timer
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Countdown timer for Wayland/Hyprland: a fullscreen touch face that ticks and rings"
+arch=('x86_64' 'aarch64')
+url="https://github.com/mdrv/mdrv-timer"
+license=('Apache-2.0')
+options=('!debug' '!lto')
+# The direct NEEDED entries of the release binary (readelf -d), mapped to
+# their Arch packages. glibc is always installed and is not listed.
+depends=('cairo'
+         'fontconfig'
+         'glib2'
+         'graphene'
+         'gtk4'
+         'gtk4-layer-shell'
+         'harfbuzz'
+         'libgcc'
+         'pango')
+# What the timer sounds itself through, when it is there.
+optdepends=('gstreamer: the tick and the ring where no sound file is named')
+# The release archive holds the bare binary; the license is fetched from
+# the tag the release was cut at. The sums stand as the release does:
+# they are filled from the published archives (and the local one for
+# x86_64, packed the same way the workflow packs it).
+source=("mdrv-timer-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-timer/v$pkgver/LICENSE")
+sha256sums=('86155247de8fad3c9e89bff6ac6c4b30d065922e26d89ce1f4132cb1878aa592')
+sha256sums_x86_64=('TBD')
+sha256sums_aarch64=('TBD')
+source_x86_64=("$pkgname-$pkgver-linux-x86_64.tar.zst::$url/releases/download/v$pkgver/mdrv-timer-linux-x86_64.tar.zst")
+source_aarch64=("$pkgname-$pkgver-linux-aarch64.tar.zst::$url/releases/download/v$pkgver/mdrv-timer-linux-aarch64.tar.zst")
+
+package() {
+  install -Dm755 "$srcdir/mdrv-timer" "$pkgdir/usr/bin/mdrv-timer"
+  install -Dm644 "$srcdir/mdrv-timer-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+post_install() {
+  echo "==> The timer reads ~/.config/mdrv-timer/config.toml (duration, separator, colors, opacity, gap, font, sounds)."
+  echo "==> Start it with the session: exec-once = mdrv-timer"
+  echo "==> Change it any time: mdrv-timer 25:00 (show, hide, toggle and quit work too)"
+}
