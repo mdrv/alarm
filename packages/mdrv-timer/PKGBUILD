@@ -1,7 +1,7 @@
 # Maintainer: Umar Alfarouk <medrivia@gmail.com>
 
 pkgname=mdrv-timer
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Countdown timer for Wayland/Hyprland: a fullscreen touch face that ticks and rings"
 arch=('x86_64' 'aarch64')
@@ -27,8 +27,8 @@ optdepends=('gstreamer: the tick and the ring where no sound file is named')
 # x86_64, packed the same way the workflow packs it).
 source=("mdrv-timer-LICENSE::https://raw.githubusercontent.com/mdrv/mdrv-timer/v$pkgver/LICENSE")
 sha256sums=('86155247de8fad3c9e89bff6ac6c4b30d065922e26d89ce1f4132cb1878aa592')
-sha256sums_x86_64=('b7fdde0c14ae1f4e57120a6dcd43f582a4952f253faef0125e3375ed5ef8a80d')
-sha256sums_aarch64=('b91215a07ba913d87b9c7dc3b4e2355874e1577977df677dd002bb24d38c96ce')
+sha256sums_x86_64=('2906cc72b058bc25497dbb558147c014b1db8494ec487fcada4c286a14808b20')
+sha256sums_aarch64=('231fbd8f1f1bb4880f6f05c389e1dc6c858ed9e3d6a9f12a501ab9ce51f97ae9')
 source_x86_64=("$pkgname-$pkgver-linux-x86_64.tar.zst::$url/releases/download/v$pkgver/mdrv-timer-linux-x86_64.tar.zst")
 source_aarch64=("$pkgname-$pkgver-linux-aarch64.tar.zst::$url/releases/download/v$pkgver/mdrv-timer-linux-aarch64.tar.zst")
 
