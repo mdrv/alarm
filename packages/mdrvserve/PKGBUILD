@@ -2,7 +2,7 @@
 
 _pkgname=mdrvserve
 pkgname=mdrvserve
-pkgver=267.9.0
+pkgver=267.9.1
 pkgrel=1
 pkgdesc="Markdown preview server for AI coding agents (live reload, themes, Typst/Mermaid/D2/LaTeX)"
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,8 @@ depends=()
 options=('!debug')
 source_x86_64=("$_pkgname-$pkgver-x86_64-musl.tar.gz::https://github.com/mdrv/$_pkgname/releases/download/v$pkgver/$_pkgname-v$pkgver-x86_64-unknown-linux-musl.tar.gz")
 source_aarch64=("$_pkgname-$pkgver-aarch64-musl.tar.gz::https://github.com/mdrv/$_pkgname/releases/download/v$pkgver/$_pkgname-v$pkgver-aarch64-unknown-linux-musl.tar.gz")
-sha256sums_x86_64=('5e616dfb1f4c153f4a213a7bae3b2d242e51793f120c6f1638c6c71b7d805045')
-sha256sums_aarch64=('fc0d7d4c6c1f9edd73b2157ecd190b13af66c58272c6a2ad7181578414ac5f02')
+sha256sums_x86_64=('e8ea385327486ae72e7dfb540c81a008e48bab95e6ba67e11d724dc76dc641bc')
+sha256sums_aarch64=('3881a4ddff74ec9fd616a08d0cdd8ea4bb47cfeb2b42ea735f9976dba5cccbd5')
 
 package() {
   cd "$srcdir"/$_pkgname-v$pkgver-*-musl
