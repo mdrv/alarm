@@ -184,8 +184,10 @@ jobs:
         # deploy-pages resolves its artifact by name within the run; re-running
         # this job (e.g. --failed reruns) would otherwise upload a duplicate and
         # fail with "Multiple artifacts named github-pages".
-        for id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
-            --jq ".artifacts[] | select(.name == \"github-pages\" and .run_id == ${GITHUB_RUN_ID}) | .id"); do
+        # NOTE: use the run-scoped endpoint — the repo-wide listing can return
+        # run_id: null, which silently defeats a run_id filter (observed 2026-12-13).
+        for id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name == "github-pages") | .id'); do
           echo "Deleting stale github-pages artifact $id"
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id"
         done
