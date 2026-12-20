@@ -36,7 +36,9 @@ prepare() {
 
 build() {
 	cd "$pkgname/packages/cli"
-	OPENCODE_VERSION=$pkgver bun run ./script/build.ts --single --baseline --skip-install
+	# 2.6.6 started requiring the desktop "Rune" web bundle unless the build
+	# is told this is a headless CLI build (building the web bundle needs pwsh).
+	OPENCODE_VERSION=$pkgver bun run ./script/build.ts --single --baseline --skip-install --skip-web-ui
 }
 
 package() {
