@@ -1,7 +1,7 @@
 # Maintainer: Umar Alfarouk <medrivia@gmail.com>
 # Based on bun-bin from AUR by Noel Jacob <noeljacob91 at gmail dot com>
 pkgname=bun
-pkgver=1.4.5
+pkgver=1.5.0
 pkgrel=1
 pkgdesc="All-in-one JavaScript runtime built for speed, with bundler, transpiler, test runner, and package manager. Includes bunx and shell completions"
 arch=('x86_64' 'aarch64')
@@ -13,8 +13,8 @@ source_aarch64=("bun-aarch64-${pkgver}.zip::https://github.com/oven-sh/bun/relea
 source_x86_64=("bun-x64-${pkgver}.zip::https://github.com/oven-sh/bun/releases/download/bun-v${pkgver}/bun-linux-x64.zip")
 source=("LICENSE")
 sha256sums=('8ad9d37e1e165dfc9c6936162d1894f54bfd44e3b8831a10bf16cc6eb4c0af53')
-sha256sums_x86_64=('94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb')
-sha256sums_aarch64=('18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84')
+sha256sums_x86_64=('a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e')
+sha256sums_aarch64=('24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159')
 
 # Repacked prebuilt binaries — a -debug split would be useless dead weight.
 options=('!debug')
